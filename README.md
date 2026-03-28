@@ -23,9 +23,9 @@ A modern, API-first society management ERP built with React 19 and Vite. This fr
 
 | User Management | Global Societies |
 | :--- | :--- |
-| ![User Management](file:///d:/wamp64_2/www/laravel-projects/society-services-frontend/assets/screens/admin_users.png) | ![Global Societies](file:///d:/wamp64_2/www/laravel-projects/society-services-frontend/assets/screens/admin_societies.png) |
+| ![User Management](assets/screens/admin_users.png) | ![Global Societies](assets/screens/admin_societies.png) |
 | **License Management** | **System Modules** |
-| ![License Management](file:///d:/wamp64_2/www/laravel-projects/society-services-frontend/assets/screens/admin_licenses.png) | ![System Modules](file:///d:/wamp64_2/www/laravel-projects/society-services-frontend/assets/screens/admin_modules.png) |
+| ![License Management](assets/screens/admin_licenses.png) | ![System Modules](assets/screens/admin_modules.png) |
 
 ## 🛠️ ERP Modules
 
