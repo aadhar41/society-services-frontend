@@ -1,0 +1,84 @@
+import { NavLink } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+const Sidebar = () => {
+  const { allowedModules, selectedSociety } = useAuth();
+  const isPlotted = selectedSociety?.settings?.is_plotted;
+
+  const navItems = [
+    { name: 'Infrastructure', path: '/infrastructure', icon: 'M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M13 3l3 3m0 0l-3 3m3-3H8', module: 'infrastructure' },
+    { name: 'Meetings', path: '/meetings', icon: 'M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z', module: 'meetings' },
+    { name: 'Accounting', path: '/accounting', icon: 'M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z', module: 'accounting' },
+    { name: 'Complaints', path: '/complaints', icon: 'M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z', module: 'complaints' },
+    { name: 'Visitors', path: '/visitors', icon: 'M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2m12-10a4 4 0 11-8 0 4 4 0 018 0z', module: 'visitors' },
+    { name: 'Facility Booking', path: '/bookings', icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z', module: 'bookings' },
+    { name: 'Asset Management', path: '/assets', icon: 'M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4', module: 'assets' },
+    { name: 'Parking', path: '/parking', icon: 'M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4', module: 'parking' },
+    { name: 'Communication', path: '/communication', icon: 'M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A1.76 1.76 0 017 15.143V5.41a1.76 1.76 0 011.564 1.733M18 13a3 3 0 100-6V7a3 3 0 013 3v2a3 3 0 01-3 3z', module: 'communication' },
+    { name: 'Members', path: '/members', icon: 'M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z', module: 'members' },
+    { name: 'Staff', path: '/staff', icon: 'M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z', module: 'staff' },
+    { name: 'Documents', path: '/documents', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', module: 'documents' },
+  ];
+
+  const filteredItems = navItems.filter(item => 
+    !item.module || allowedModules.includes(item.module)
+  );
+
+  return (
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#f0f2f5] p-4 hidden lg:block overflow-y-auto border-r border-white/20">
+      <div className="flex flex-col gap-3 mt-20">
+        <div className="px-4 mb-2">
+          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Main Menu</span>
+        </div>
+        
+        {filteredItems.map((item) => (
+          <NavLink
+            key={item.path}
+            to={item.path}
+            className={({ isActive }) => `
+              flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group
+              ${isActive 
+                ? 'clay-card !bg-linear-to-br from-sky-50 to-indigo-50 !p-3 shadow-md' 
+                : 'hover:bg-white/50 hover:translate-x-1'}
+              ${!selectedSociety && item.path !== '/' ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''}
+            `}
+          >
+            {({ isActive }) => (
+              <>
+                <div className={`
+                  w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-300 shadow-inner
+                  ${isActive ? 'bg-sky-500 text-white shadow-sky-200' : 'bg-white text-gray-400 group-hover:text-sky-500'}
+                `}>
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d={item.icon} />
+                  </svg>
+                </div>
+                <span className={`text-xs font-black tracking-tight ${isActive ? 'text-sky-700' : 'text-gray-500 group-hover:text-gray-700'}`}>
+                  {item.name}
+                </span>
+                {isActive && (
+                  <div className="ml-auto w-1.5 h-1.5 bg-sky-500 rounded-full shadow-[0_0_8px_rgba(14,165,233,0.5)]"></div>
+                )}
+              </>
+            )}
+          </NavLink>
+        ))}
+      </div>
+
+      {!selectedSociety && (
+        <div className="mt-8 clay-card !p-4 bg-amber-50 border border-amber-100/50 outline outline-4 outline-amber-50/20">
+          <div className="flex gap-2">
+            <svg className="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.268 17c-.77 1.333.192 3 1.732 3z" />
+            </svg>
+            <p className="text-[10px] font-bold text-amber-800 leading-tight">
+              Select a society to access all modules.
+            </p>
+          </div>
+        </div>
+      )}
+    </aside>
+  );
+};
+
+export default Sidebar;
