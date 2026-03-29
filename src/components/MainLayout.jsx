@@ -1,6 +1,7 @@
 import { Outlet } from 'react-router-dom';
 import Navbar from './Navbar';
 import Sidebar from './Sidebar';
+import Breadcrumbs from './Breadcrumbs';
 
 const MainLayout = () => {
   return (
@@ -11,9 +12,13 @@ const MainLayout = () => {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col lg:ml-64 transition-all duration-300">
         <Navbar />
-        
+
         <main className="p-4 sm:p-6 lg:p-8 flex-1 overflow-x-hidden">
           <div className="max-w-7xl mx-auto">
+            {/* Breadcrumb trail */}
+            <Breadcrumbs />
+
+            {/* Page content */}
             <Outlet />
           </div>
         </main>

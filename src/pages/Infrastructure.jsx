@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Modal from '../components/Modal';
+import Pagination from '../components/Pagination';
+import SearchBar from '../components/SearchBar';
 
 const Infrastructure = () => {
   const { selectedSociety } = useAuth();
@@ -10,37 +12,60 @@ const Infrastructure = () => {
   const [units, setUnits] = useState([]);
   const [parking, setParking] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
+  // Search & pagination state per tab
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(15);
+  const [meta, setMeta] = useState(null);
+
   // CRUD States
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState({});
 
+  // Reset page to 1 when tab or search changes
   useEffect(() => {
-    if (selectedSociety) {
-      fetchData();
-    }
-  }, [selectedSociety, activeTab]);
+    setPage(1);
+    setSearch('');
+    setMeta(null);
+  }, [activeTab]);
 
-  const fetchData = async () => {
+  useEffect(() => {
+    if (selectedSociety) fetchData();
+  }, [selectedSociety, activeTab, search, page, perPage]);
+
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
+      const params = { search, page, per_page: perPage };
       if (activeTab === 'wings') {
-        const res = await api.get('/v2/wings');
+        const res = await api.get('/v2/wings', { params });
         setWings(res.data.data || []);
+        setMeta(res.data.meta || null);
       } else if (activeTab === 'units') {
-        const res = await api.get('/v2/units');
+        const res = await api.get('/v2/units', { params });
         setUnits(res.data.data || []);
+        setMeta(res.data.meta || null);
       } else if (activeTab === 'parking') {
-        const res = await api.get('/v2/parking-slots');
+        const res = await api.get('/v2/parking-slots', { params });
         setParking(res.data.data || []);
+        setMeta(res.data.meta || null);
       }
     } catch (err) {
       console.error('Failed to fetch infrastructure data', err);
     } finally {
       setLoading(false);
     }
+  }, [selectedSociety, activeTab, search, page, perPage]);
+
+  const handleSearchChange = (val) => {
+    setSearch(val);
+    setPage(1);
   };
+
+  const handlePageChange = (newPage) => setPage(newPage);
+  const handlePerPageChange = (n) => { setPerPage(n); setPage(1); };
 
   const handleOpenModal = (item = null) => {
     setEditingItem(item);
@@ -57,7 +82,6 @@ const Infrastructure = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const endpoint = activeTab === 'wings' ? '/v2/wings' : (activeTab === 'units' ? '/v2/units' : '/v2/parking-slots');
-    
     try {
       if (editingItem) {
         await api.put(`${endpoint}/${editingItem.id}`, formData);
@@ -82,6 +106,8 @@ const Infrastructure = () => {
     }
   };
 
+  const currentData = activeTab === 'wings' ? wings : activeTab === 'units' ? units : parking;
+
   return (
     <div className="animate-in fade-in duration-500">
       <div className="flex justify-between items-center mb-8">
@@ -98,7 +124,7 @@ const Infrastructure = () => {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-4 mb-8">
+      <div className="flex gap-4 mb-6">
         {['wings', 'units', 'parking'].map((tab) => (
           <button
             key={tab}
@@ -112,6 +138,21 @@ const Infrastructure = () => {
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
           </button>
         ))}
+      </div>
+
+      {/* Search Bar */}
+      <div className="flex items-center gap-3 mb-4">
+        <SearchBar
+          value={search}
+          onChange={handleSearchChange}
+          placeholder={`Search ${activeTab}...`}
+          accentColor="sky"
+        />
+        {meta && (
+          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+            {meta.total} result{meta.total !== 1 ? 's' : ''}
+          </span>
+        )}
       </div>
 
       <div className="clay-card !p-0 overflow-hidden shadow-2xl border border-white/40">
@@ -214,7 +255,7 @@ const Infrastructure = () => {
                 ))}
               </tbody>
             </table>
-            {((activeTab === 'wings' && wings.length === 0) || (activeTab === 'units' && units.length === 0) || (activeTab === 'parking' && parking.length === 0)) && (
+            {currentData.length === 0 && (
               <div className="py-20 text-center">
                 <div className="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mx-auto mb-4 shadow-inner">
                   <svg className="w-8 h-8 text-gray-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2-2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0l-1.586-1.586a2 2 0 00-2.828 0L12 14l-4.586-4.586a2 2 0 00-2.828 0L3 11" /></svg>
@@ -224,6 +265,7 @@ const Infrastructure = () => {
             )}
           </div>
         )}
+        <Pagination meta={meta} onPageChange={handlePageChange} onPerPageChange={handlePerPageChange} accentColor="sky" />
       </div>
 
       <Modal 

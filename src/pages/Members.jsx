@@ -1,40 +1,56 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Modal from '../components/Modal';
+import Pagination from '../components/Pagination';
+import SearchBar from '../components/SearchBar';
 
 const Members = () => {
   const { selectedSociety } = useAuth();
   const [activeTab, setActiveTab] = useState('residents');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
+  // Search & Pagination
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(15);
+  const [meta, setMeta] = useState(null);
+
   // CRUD States
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
   const [formData, setFormData] = useState({});
   const [units, setUnits] = useState([]);
 
+  // Reset pagination on tab change
+  useEffect(() => {
+    setPage(1);
+    setSearch('');
+    setMeta(null);
+  }, [activeTab]);
+
   useEffect(() => {
     if (selectedSociety) {
       fetchData();
       fetchUnits();
     }
-  }, [selectedSociety, activeTab]);
+  }, [selectedSociety, activeTab, search, page, perPage]);
 
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const endpoint = activeTab === 'residents' ? '/v2/members' : '/v2/staff';
-      const res = await api.get(endpoint);
+      const res = await api.get(endpoint, { params: { search, page, per_page: perPage } });
       setData(res.data.data || []);
+      setMeta(res.data.meta || null);
     } catch (err) {
       console.error('Failed to fetch members data', err);
       setData([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedSociety, activeTab, search, page, perPage]);
 
   const fetchUnits = async () => {
     try {
@@ -44,6 +60,10 @@ const Members = () => {
       console.error('Failed to fetch units', err);
     }
   };
+
+  const handleSearchChange = (val) => { setSearch(val); setPage(1); };
+  const handlePageChange = (newPage) => setPage(newPage);
+  const handlePerPageChange = (n) => { setPerPage(n); setPage(1); };
 
   const handleOpenModal = (item = null) => {
     setEditingItem(item);
@@ -126,6 +146,21 @@ const Members = () => {
         ))}
       </div>
 
+      {/* Search Bar */}
+      <div className="flex items-center gap-3 mb-4">
+        <SearchBar
+          value={search}
+          onChange={handleSearchChange}
+          placeholder={`Search ${activeTab === 'residents' ? 'residents' : 'staff'}...`}
+          accentColor="cyan"
+        />
+        {meta && (
+          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+            {meta.total} result{meta.total !== 1 ? 's' : ''}
+          </span>
+        )}
+      </div>
+
       <div className="clay-card !p-0 overflow-hidden shadow-2xl border border-white/40">
         {loading ? (
           <div className="flex justify-center py-20">
@@ -192,6 +227,7 @@ const Members = () => {
             )}
           </div>
         )}
+        <Pagination meta={meta} onPageChange={handlePageChange} onPerPageChange={handlePerPageChange} accentColor="cyan" />
       </div>
 
       <Modal 

@@ -1,7 +1,9 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Modal from '../components/Modal';
+import Pagination from '../components/Pagination';
+import SearchBar from '../components/SearchBar';
 
 const Complaints = () => {
   const { selectedSociety } = useAuth();
@@ -9,7 +11,14 @@ const Complaints = () => {
   const [categories, setCategories] = useState([]);
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
-  
+
+  // Search & Pagination
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [perPage, setPerPage] = useState(10);
+  const [meta, setMeta] = useState(null);
+  const [filterStatus, setFilterStatus] = useState('');
+
   // CRUD States
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
@@ -20,25 +29,28 @@ const Complaints = () => {
       fetchComplaints();
       fetchAuxData();
     }
-  }, [selectedSociety]);
+  }, [selectedSociety, search, page, perPage, filterStatus]);
 
-  const fetchComplaints = async () => {
+  const fetchComplaints = useCallback(async () => {
     setLoading(true);
     try {
-      const res = await api.get('/v2/complaints');
+      const params = { search, page, per_page: perPage };
+      if (filterStatus) params.status = filterStatus;
+      const res = await api.get('/v2/complaints', { params });
       setComplaints(res.data.data || []);
+      setMeta(res.data.meta || null);
     } catch (err) {
       console.error('Failed to fetch complaints', err);
     } finally {
       setLoading(false);
     }
-  };
+  }, [selectedSociety, search, page, perPage, filterStatus]);
 
   const fetchAuxData = async () => {
     try {
       const [catRes, unitRes] = await Promise.all([
         api.get('/v2/complaint-categories'),
-        api.get('/v2/units')
+        api.get('/v2/units'),
       ]);
       setCategories(catRes.data.data || []);
       setUnits(unitRes.data.data || []);
@@ -46,6 +58,10 @@ const Complaints = () => {
       console.error('Failed to fetch aux data', err);
     }
   };
+
+  const handleSearchChange = (val) => { setSearch(val); setPage(1); };
+  const handlePageChange = (newPage) => setPage(newPage);
+  const handlePerPageChange = (n) => { setPerPage(n); setPage(1); };
 
   const handleOpenModal = (item = null) => {
     setEditingItem(item);
@@ -102,6 +118,32 @@ const Complaints = () => {
         </button>
       </div>
 
+      {/* Search + Filter row */}
+      <div className="flex items-center gap-3 mb-6 flex-wrap">
+        <SearchBar
+          value={search}
+          onChange={handleSearchChange}
+          placeholder="Search tickets, titles..."
+          accentColor="sky"
+        />
+        <select
+          value={filterStatus}
+          onChange={(e) => { setFilterStatus(e.target.value); setPage(1); }}
+          className="text-xs font-bold text-gray-500 bg-white border border-gray-100 rounded-2xl px-3 py-2 shadow-xs focus:outline-none focus:ring-2 focus:ring-sky-100"
+        >
+          <option value="">All Statuses</option>
+          <option value="open">Open</option>
+          <option value="in_progress">In Progress</option>
+          <option value="resolved">Resolved</option>
+          <option value="closed">Closed</option>
+        </select>
+        {meta && (
+          <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest whitespace-nowrap">
+            {meta.total} ticket{meta.total !== 1 ? 's' : ''}
+          </span>
+        )}
+      </div>
+
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {loading ? (
           <div className="col-span-full flex justify-center py-20">
@@ -150,6 +192,11 @@ const Complaints = () => {
             <p className="text-sm font-black text-gray-400 uppercase tracking-widest">No active grievances.</p>
           </div>
         )}
+      </div>
+
+      {/* Pagination below the grid */}
+      <div className="mt-4">
+        <Pagination meta={meta} onPageChange={handlePageChange} onPerPageChange={handlePerPageChange} accentColor="sky" />
       </div>
 
       <Modal 

@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, Link } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 const Sidebar = () => {
@@ -20,25 +20,80 @@ const Sidebar = () => {
     { name: 'Documents', path: '/documents', icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z', module: 'documents' },
   ];
 
-  const filteredItems = navItems.filter(item => 
+  const filteredItems = navItems.filter(item =>
     !item.module || allowedModules.includes(item.module)
   );
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#f0f2f5] p-4 hidden lg:block overflow-y-auto border-r border-white/20">
-      <div className="flex flex-col gap-3 mt-20">
-        <div className="px-4 mb-2">
-          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Main Menu</span>
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#f0f2f5] flex flex-col hidden lg:flex border-r border-white/30 shadow-xl">
+
+      {/* ── Logo & Brand ─────────────────────────────── */}
+      <div className="px-5 py-5 border-b border-white/30">
+        <Link to="/" className="flex items-center gap-3 group">
+          {/* Icon mark */}
+          <div className="w-10 h-10 bg-linear-to-br from-sky-400 to-indigo-600 rounded-2xl flex items-center justify-center shadow-lg shadow-sky-200/50 group-hover:scale-105 transition-transform duration-300">
+            <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"
+                d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" />
+            </svg>
+          </div>
+          {/* Word mark */}
+          <div>
+            <p className="text-sm font-black bg-linear-to-r from-sky-600 to-indigo-600 bg-clip-text text-transparent leading-none tracking-tight">
+              SAMS Portal
+            </p>
+            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Society ERP</p>
+          </div>
+        </Link>
+      </div>
+
+      {/* ── Nav links ────────────────────────────────── */}
+      <nav className="flex-1 overflow-y-auto px-4 py-4 space-y-1 scrollbar-thin scrollbar-thumb-gray-200">
+        {/* Dashboard link — always visible */}
+        <NavLink
+          to="/"
+          end
+          className={({ isActive }) => `
+            flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group
+            ${isActive
+              ? 'clay-card !bg-linear-to-br from-sky-50 to-indigo-50 !p-3 shadow-md'
+              : 'hover:bg-white/50 hover:translate-x-1'}
+          `}
+        >
+          {({ isActive }) => (
+            <>
+              <div className={`
+                w-8 h-8 rounded-xl flex items-center justify-center transition-all duration-300 shadow-inner
+                ${isActive ? 'bg-sky-500 text-white shadow-sky-200' : 'bg-white text-gray-400 group-hover:text-sky-500'}
+              `}>
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5"
+                    d="M3 12l9-9 9 9M5 10v9a1 1 0 001 1h4v-5h4v5h4a1 1 0 001-1v-9" />
+                </svg>
+              </div>
+              <span className={`text-xs font-black tracking-tight ${isActive ? 'text-sky-700' : 'text-gray-500 group-hover:text-gray-700'}`}>
+                Dashboard
+              </span>
+              {isActive && (
+                <div className="ml-auto w-1.5 h-1.5 bg-sky-500 rounded-full shadow-[0_0_8px_rgba(14,165,233,0.5)]"></div>
+              )}
+            </>
+          )}
+        </NavLink>
+
+        {/* Section divider */}
+        <div className="px-4 pt-4 pb-1">
+          <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Modules</span>
         </div>
-        
+
         {filteredItems.map((item) => (
           <NavLink
             key={item.path}
             to={item.path}
             className={({ isActive }) => `
               flex items-center gap-3 px-4 py-3 rounded-2xl transition-all duration-300 group
-              ${isActive 
-                ? 'clay-card !bg-linear-to-br from-sky-50 to-indigo-50 !p-3 shadow-md' 
+              ${isActive
+                ? 'clay-card !bg-linear-to-br from-sky-50 to-indigo-50 !p-3 shadow-md'
                 : 'hover:bg-white/50 hover:translate-x-1'}
               ${!selectedSociety && item.path !== '/' ? 'opacity-50 pointer-events-none cursor-not-allowed' : ''}
             `}
@@ -63,20 +118,31 @@ const Sidebar = () => {
             )}
           </NavLink>
         ))}
-      </div>
+      </nav>
 
+      {/* ── No society warning ───────────────────────── */}
       {!selectedSociety && (
-        <div className="mt-8 clay-card !p-4 bg-amber-50 border border-amber-100/50 outline outline-4 outline-amber-50/20">
-          <div className="flex gap-2">
-            <svg className="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.268 17c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <p className="text-[10px] font-bold text-amber-800 leading-tight">
-              Select a society to access all modules.
-            </p>
+        <div className="px-4 pb-5">
+          <div className="clay-card !p-4 bg-amber-50 border border-amber-100/50 outline outline-4 outline-amber-50/20">
+            <div className="flex gap-2">
+              <svg className="w-5 h-5 text-amber-500 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2"
+                  d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.268 17c-.77 1.333.192 3 1.732 3z" />
+              </svg>
+              <p className="text-[10px] font-bold text-amber-800 leading-tight">
+                Select a society to access all modules.
+              </p>
+            </div>
           </div>
         </div>
       )}
+
+      {/* ── Footer version stamp ─────────────────────── */}
+      <div className="px-5 py-3 border-t border-white/30 bg-white/20">
+        <p className="text-[9px] font-bold text-gray-300 uppercase tracking-widest text-center">
+          v2.0 • SAMS ERP
+        </p>
+      </div>
     </aside>
   );
 };
