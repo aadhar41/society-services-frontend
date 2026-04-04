@@ -6,17 +6,28 @@ import Modal from '../components/Modal';
 const Documents = () => {
   const { selectedSociety } = useAuth();
   const [documents, setDocuments] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // CRUD States
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({ title: '', category: 'Bylaws', file: null });
+  const [formData, setFormData] = useState({ title: '', category_id: '', category: '', file: null });
 
   useEffect(() => {
     if (selectedSociety) {
       fetchDocuments();
+      fetchCategories();
     }
   }, [selectedSociety]);
+
+  const fetchCategories = async () => {
+    try {
+      const res = await api.get('/v2/complaint-categories', { params: { module: 'document' } });
+      setCategories(res.data.data || []);
+    } catch (err) {
+      console.error('Failed to fetch categories', err);
+    }
+  };
 
   const fetchDocuments = async () => {
     setLoading(true);
@@ -34,7 +45,8 @@ const Documents = () => {
     e.preventDefault();
     const data = new FormData();
     data.append('title', formData.title);
-    data.append('category', formData.category);
+    if (formData.category_id) data.append('category_id', formData.category_id);
+    if (formData.category) data.append('category', formData.category);
     if (formData.file) {
       data.append('document', formData.file);
     }
@@ -75,7 +87,7 @@ const Documents = () => {
         </div>
         <button 
           onClick={() => setIsModalOpen(true)}
-          className="clay-button bg-linear-to-r from-gray-700 to-slate-900 !px-6 !py-2 shadow-gray-200"
+          className="clay-button bg-linear-to-r from-gray-700 to-slate-900 px-6! py-2! shadow-gray-200"
         >
           + Upload Document
         </button>
@@ -88,7 +100,7 @@ const Documents = () => {
             </div>
         ) : documents.length > 0 ? (
           documents.map((doc) => (
-            <div key={doc.id} className="clay-card !p-5 group cursor-pointer hover:border-slate-300 hover:shadow-2xl transition-all duration-300 border border-white/40">
+            <div key={doc.id} className="clay-card p-5! group cursor-pointer hover:border-slate-300 hover:shadow-2xl transition-all duration-300 border border-white/40">
               <div className="flex justify-between items-start mb-4">
                 <div className="p-3 bg-slate-50 rounded-2xl text-slate-600 group-hover:bg-slate-900 group-hover:text-white transition-all duration-300 shadow-inner">
                   <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -100,7 +112,7 @@ const Documents = () => {
                 </button>
               </div>
               <h3 className="font-black text-[#2c3e50] mb-1 truncate text-sm" title={doc.title}>{doc.title}</h3>
-              <p className="text-[9px] text-gray-300 uppercase font-black tracking-widest">{doc.category}</p>
+              <p className="text-[9px] text-gray-300 uppercase font-black tracking-widest">{doc.category?.name || doc.category || 'General'}</p>
               <div className="mt-6 flex justify-between items-center text-[10px] font-bold text-gray-400">
                 <span>{new Date(doc.created_at).toLocaleDateString()}</span>
                 <span className="bg-white px-2 py-0.5 rounded-lg shadow-xs uppercase tracking-tighter text-slate-600">{doc.file_type?.split('/')[1] || 'FILE'}</span>
@@ -126,11 +138,9 @@ const Documents = () => {
           <div className="grid grid-cols-2 gap-4">
             <div>
               <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Category</label>
-              <select value={formData.category} onChange={e => setFormData({...formData, category: e.target.value})} className="clay-input w-full">
-                <option value="Bylaws">Bylaws</option>
-                <option value="Certificate">Certificate</option>
-                <option value="Policy">Policy</option>
-                <option value="Other">Other</option>
+              <select required value={formData.category_id || ''} onChange={e => setFormData({...formData, category_id: e.target.value})} className="clay-input w-full">
+                <option value="">Select Category</option>
+                {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </div>
             <div>
@@ -139,7 +149,7 @@ const Documents = () => {
             </div>
           </div>
           <div className="pt-6 flex gap-4">
-            <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white !text-gray-400 flex-1 border border-gray-100">Cancel</button>
+            <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white text-gray-400! flex-1 border border-gray-100">Cancel</button>
             <button type="submit" className="clay-button bg-linear-to-r from-slate-700 to-slate-900 flex-1 shadow-gray-200 uppercase tracking-widest text-[10px] font-black">Upload & Index</button>
           </div>
         </form>

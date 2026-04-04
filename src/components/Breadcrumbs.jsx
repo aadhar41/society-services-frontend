@@ -21,6 +21,11 @@ const ROUTE_LABELS = {
   meetings:       'Meetings',
   parking:        'Parking',
   assets:         'Asset Management',
+  admin:          'System Admin',
+  users:          'User Management',
+  licenses:       'License Hub',
+  modules:        'Module Manager',
+  settings:       'Global Settings',
 };
 
 const HomeIcon = () => (

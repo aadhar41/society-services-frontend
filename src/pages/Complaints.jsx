@@ -49,7 +49,7 @@ const Complaints = () => {
   const fetchAuxData = async () => {
     try {
       const [catRes, unitRes] = await Promise.all([
-        api.get('/v2/complaint-categories'),
+        api.get('/v2/complaint-categories', { params: { module: 'complaint' } }),
         api.get('/v2/units'),
       ]);
       setCategories(catRes.data.data || []);

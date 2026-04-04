@@ -14,6 +14,7 @@ import Communication from './pages/Communication';
 import Members from './pages/Members';
 import StaffVendors from './pages/StaffVendors';
 import Documents from './pages/Documents';
+import AdminCategories from './pages/AdminCategories';
 import AdminLayout from './components/AdminLayout';
 import AdminLogin from './pages/AdminLogin';
 import AdminUsers from './pages/AdminUsers';
@@ -59,6 +60,7 @@ const AppRoutes = () => {
         <Route path="/admin/societies" element={<AdminSocieties />} />
         <Route path="/admin/licenses" element={<AdminLicenses />} />
         <Route path="/admin/modules" element={<AdminModules />} />
+        <Route path="/admin/categories" element={<AdminCategories />} />
         <Route path="/admin/settings" element={<div className="p-10 text-center text-slate-400">Global Settings Coming Soon</div>} />
       </Route>
 

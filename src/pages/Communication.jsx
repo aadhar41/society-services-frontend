@@ -7,6 +7,7 @@ const Communication = () => {
   const { selectedSociety } = useAuth();
   const [activeTab, setActiveTab] = useState('notices');
   const [data, setData] = useState([]);
+  const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   
   // CRUD States
@@ -17,8 +18,18 @@ const Communication = () => {
   useEffect(() => {
     if (selectedSociety) {
       fetchData();
+      if (activeTab === 'notices') fetchCategories();
     }
   }, [selectedSociety, activeTab]);
+
+  const fetchCategories = async () => {
+    try {
+      const res = await api.get('/v2/complaint-categories', { params: { module: 'notice' } });
+      setCategories(res.data.data || []);
+    } catch (err) {
+      console.error('Failed to fetch categories', err);
+    }
+  };
 
   const fetchData = async () => {
     setLoading(true);
@@ -40,7 +51,7 @@ const Communication = () => {
       setFormData(item);
     } else {
       if (activeTab === 'notices') {
-        setFormData({ title: '', body: '', priority: 'normal', category: 'General' });
+        setFormData({ title: '', body: '', priority: 'normal', category_id: '', category: '' });
       } else {
         setFormData({ title: '', description: '', end_date: '', options: ['', ''] });
       }
@@ -102,7 +113,7 @@ const Communication = () => {
         </div>
         <button 
           onClick={() => handleOpenModal()}
-          className="clay-button bg-linear-to-r from-indigo-500 to-purple-600 !px-6 !py-2 shadow-indigo-200"
+          className="clay-button bg-linear-to-r from-indigo-500 to-purple-600 px-6! py-2! shadow-indigo-200"
         >
           + Create {activeTab === 'notices' ? 'Notice' : 'Poll'}
         </button>
@@ -113,10 +124,10 @@ const Communication = () => {
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
-            className={`clay-button !px-8 !py-2 !rounded-2xl transition-all duration-300 ${
+            className={`clay-button px-8! py-2! rounded-2xl! transition-all duration-300 ${
               activeTab === tab 
-                ? 'bg-white !text-indigo-600 shadow-md ring-2 ring-indigo-100' 
-                : 'bg-[#f8fafc] !text-gray-400 opacity-60 hover:opacity-100'
+                ? 'bg-white text-indigo-600! shadow-md ring-2 ring-indigo-100' 
+                : 'bg-[#f8fafc] text-gray-400! opacity-60 hover:opacity-100'
             }`}
           >
             {tab.charAt(0).toUpperCase() + tab.slice(1)}
@@ -131,7 +142,7 @@ const Communication = () => {
           </div>
         ) : data.length > 0 ? (
           data.map((item) => (
-            <div key={item.id} className="clay-card !p-6 hover:shadow-2xl transition-all group border border-white/40">
+            <div key={item.id} className="clay-card p-6! hover:shadow-2xl transition-all group border border-white/40">
               {activeTab === 'notices' ? (
                 <>
                   <div className="flex justify-between items-start mb-4">
@@ -139,7 +150,7 @@ const Communication = () => {
                       <span className={`px-2.5 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border shadow-xs ${getNoticePriority(item.priority)}`}>
                         {item.priority}
                       </span>
-                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-tighter">{item.category}</span>
+                      <span className="text-[10px] font-black text-gray-400 uppercase tracking-tighter">{item.category?.name || item.category || 'General'}</span>
                     </div>
                     <div className="flex gap-2">
                       <button onClick={() => handleOpenModal(item)} className="p-1.5 text-indigo-400 hover:text-indigo-600 transition-colors opacity-0 group-hover:opacity-100"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
@@ -208,7 +219,10 @@ const Communication = () => {
               <div className="grid grid-cols-2 gap-4">
                  <div>
                    <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Category</label>
-                   <input value={formData.category || 'General'} onChange={e => setFormData({...formData, category: e.target.value})} className="clay-input w-full" />
+                   <select required value={formData.category_id || ''} onChange={e => setFormData({...formData, category_id: e.target.value})} className="clay-input w-full">
+                     <option value="">Select Category</option>
+                     {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                   </select>
                  </div>
                  <div>
                     <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Priority</label>
@@ -244,7 +258,7 @@ const Communication = () => {
           )}
 
           <div className="pt-6 flex gap-4">
-            <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white !text-gray-400 flex-1 border border-gray-100">Cancel</button>
+            <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white text-gray-400! flex-1 border border-gray-100">Cancel</button>
             <button type="submit" className="clay-button bg-linear-to-r from-indigo-500 to-purple-600 flex-1 shadow-indigo-100 font-black uppercase tracking-widest text-[10px]">{editingItem ? 'Save Changes' : 'Publish'}</button>
           </div>
         </form>

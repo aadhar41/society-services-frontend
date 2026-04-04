@@ -7,7 +7,7 @@ import SearchBar from '../components/SearchBar';
 
 const Members = () => {
   const { selectedSociety } = useAuth();
-  const [activeTab, setActiveTab] = useState('residents');
+  const [activeTab] = useState('residents');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -23,12 +23,10 @@ const Members = () => {
   const [formData, setFormData] = useState({});
   const [units, setUnits] = useState([]);
 
-  // Reset pagination on tab change
+  // Reset pagination on search change (if needed)
   useEffect(() => {
     setPage(1);
-    setSearch('');
-    setMeta(null);
-  }, [activeTab]);
+  }, [search]);
 
   useEffect(() => {
     if (selectedSociety) {
@@ -40,7 +38,7 @@ const Members = () => {
   const fetchData = useCallback(async () => {
     setLoading(true);
     try {
-      const endpoint = activeTab === 'residents' ? '/v2/members' : '/v2/staff';
+      const endpoint = '/v2/members';
       const res = await api.get(endpoint, { params: { search, page, per_page: perPage } });
       setData(res.data.data || []);
       setMeta(res.data.meta || null);
@@ -70,11 +68,7 @@ const Members = () => {
     if (item) {
       setFormData(item);
     } else {
-      if (activeTab === 'residents') {
         setFormData({ name: '', email: '', phone: '', member_type: 'owner', unit_id: '' });
-      } else {
-        setFormData({ name: '', phone: '', role: 'guard', salary: 0 });
-      }
     }
     setIsModalOpen(true);
   };
@@ -130,21 +124,7 @@ const Members = () => {
         </button>
       </div>
 
-      <div className="flex gap-4 mb-8">
-        {['residents', 'staff'].map((tab) => (
-          <button
-            key={tab}
-            onClick={() => setActiveTab(tab)}
-            className={`clay-button !px-8 !py-2 !rounded-2xl transition-all duration-300 ${
-              activeTab === tab 
-                ? 'bg-white !text-cyan-600 shadow-md ring-2 ring-cyan-100' 
-                : 'bg-[#f8fafc] !text-gray-400 opacity-60 hover:opacity-100'
-            }`}
-          >
-            {tab.charAt(0).toUpperCase() + tab.slice(1)}
-          </button>
-        ))}
-      </div>
+      {/* Tabs removed to focus on Residents */}
 
       {/* Search Bar */}
       <div className="flex items-center gap-3 mb-4">
@@ -206,9 +186,6 @@ const Members = () => {
                     </td>
                     <td className="py-5 px-6 text-right">
                       <div className="flex justify-end gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                        {activeTab === 'staff' && (
-                          <button onClick={() => handleAttendance(item.id)} className="p-2 bg-emerald-50 text-emerald-600 rounded-lg shadow-xs hover:scale-110 transition-transform" title="Mark Attendance"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" /></svg></button>
-                        )}
                         <button onClick={() => handleOpenModal(item)} className="p-2 bg-white text-cyan-500 rounded-lg shadow-xs hover:scale-110 transition-transform"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" /></svg></button>
                         <button onClick={() => handleDelete(item.id)} className="p-2 bg-white text-rose-500 rounded-lg shadow-xs hover:scale-110 transition-transform"><svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg></button>
                       </div>
@@ -258,30 +235,23 @@ const Members = () => {
             )}
           </div>
 
-          {activeTab === 'residents' ? (
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Member Type</label>
-                <select value={formData.member_type || 'owner'} onChange={e => setFormData({...formData, member_type: e.target.value})} className="clay-input w-full">
-                  <option value="owner">Owner</option>
-                  <option value="tenant">Tenant</option>
-                  <option value="family_member">Family Member</option>
-                </select>
-              </div>
-              <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Unit</label>
-                <select value={formData.unit_id || ''} onChange={e => setFormData({...formData, unit_id: e.target.value})} className="clay-input w-full">
-                  <option value="">Select Unit</option>
-                  {units.map(u => <option key={u.id} value={u.id}>{u.unit_number}</option>)}
-                </select>
-              </div>
-            </div>
-          ) : (
+          <div className="grid grid-cols-2 gap-4">
             <div>
-              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Role</label>
-              <input required value={formData.role || ''} onChange={e => setFormData({...formData, role: e.target.value})} className="clay-input w-full" placeholder="e.g. Security Guard" />
+              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Member Type</label>
+              <select value={formData.member_type || 'owner'} onChange={e => setFormData({...formData, member_type: e.target.value})} className="clay-input w-full">
+                <option value="owner">Owner</option>
+                <option value="tenant">Tenant</option>
+                <option value="family_member">Family Member</option>
+              </select>
             </div>
-          )}
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Unit</label>
+              <select value={formData.unit_id || ''} onChange={e => setFormData({...formData, unit_id: e.target.value})} className="clay-input w-full">
+                <option value="">Select Unit</option>
+                {units.map(u => <option key={u.id} value={u.id}>{u.unit_number}</option>)}
+              </select>
+            </div>
+          </div>
 
           <div className="pt-4 flex gap-3">
             <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white !text-gray-400 flex-1 border border-gray-100">Cancel</button>

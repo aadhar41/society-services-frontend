@@ -1,6 +1,7 @@
 import { Outlet, Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AdminSidebar from './AdminSidebar';
+import Breadcrumbs from './Breadcrumbs';
 
 const AdminLayout = () => {
   const { user, loading, logout } = useAuth();
@@ -38,6 +39,7 @@ const AdminLayout = () => {
           </div>
         </header>
         <main className="p-8">
+          <Breadcrumbs />
           <Outlet />
         </main>
       </div>

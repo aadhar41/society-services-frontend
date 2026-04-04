@@ -25,7 +25,7 @@ const Sidebar = () => {
   );
 
   return (
-    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#f0f2f5] flex flex-col hidden lg:flex border-r border-white/30 shadow-xl">
+    <aside className="fixed left-0 top-0 h-screen w-64 bg-[#f0f2f5] flex-col hidden lg:flex border-r border-white/30 shadow-xl">
 
       {/* ── Logo & Brand ─────────────────────────────── */}
       <div className="px-5 py-5 border-b border-white/30">
