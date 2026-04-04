@@ -174,7 +174,9 @@ const Members = () => {
                     <td className="py-5 px-6">
                       {activeTab === 'residents' ? (
                         <>
-                          <span className="text-xs font-bold text-indigo-600 block">{item.units?.[0]?.unit_number || 'No Unit'}</span>
+                          <span className="text-xs font-bold text-indigo-600 block">
+                            {item.unit ? `${item.unit.wing?.code || item.unit.wing?.name || ''}-${item.unit.unit_number}`.replace(/^-/, '') : 'No Unit'}
+                          </span>
                           <span className="text-[10px] font-black text-gray-400 uppercase">{item.member_type}</span>
                         </>
                       ) : (

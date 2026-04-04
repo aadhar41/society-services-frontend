@@ -59,7 +59,7 @@ const StaffVendors = () => {
 
   useEffect(() => {
     fetchData();
-    if (activeTab === 'vendors') fetchCategories();
+    fetchCategories();
   }, [fetchData, activeTab]);
 
   const handleSearchChange = (val) => { setSearch(val); setPage(1); };
@@ -72,7 +72,7 @@ const StaffVendors = () => {
       setFormData(item);
     } else {
       if (activeTab === 'staff') {
-        setFormData({ name: '', phone: '', role: '', department: '', salary: '', joining_date: '', status: true });
+        setFormData({ name: '', phone: '', role: '', department: '', category_id: '', salary: '', joining_date: '', status: true });
       } else {
         setFormData({ name: '', contact_person: '', phone: '', email: '', category_id: '', category: '', address: '', status: true });
       }
@@ -210,7 +210,7 @@ const StaffVendors = () => {
                         {activeTab === 'staff' ? (
                           <>
                             <span className="text-xs font-bold text-gray-700 block uppercase tracking-tighter">{item.role}</span>
-                            <span className="text-[10px] font-black text-orange-500 uppercase">{item.department || 'General'}</span>
+                            <span className="text-[10px] font-black text-orange-500 uppercase">{item.category?.name || item.category || item.department || 'General'}</span>
                           </>
                         ) : (
                           <>
@@ -293,9 +293,12 @@ const StaffVendors = () => {
                     <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block tracking-widest">Role / Designation</label>
                     <input required value={formData.role || ''} onChange={e => setFormData({...formData, role: e.target.value})} className="clay-input w-full" placeholder="e.g. Guard" />
                   </div>
-                  <div>
-                    <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block tracking-widest">Department</label>
-                    <input value={formData.department || ''} onChange={e => setFormData({...formData, department: e.target.value})} className="clay-input w-full" placeholder="e.g. Security" />
+                   <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block tracking-widest">Category</label>
+                    <select value={formData.category_id || ''} onChange={e => setFormData({...formData, category_id: e.target.value})} className="clay-input w-full">
+                      <option value="">Select Category</option>
+                      {categories.map(c => <option key={c.id} value={c.id}>{c.name}</option>)}
+                    </select>
                   </div>
                </div>
                <div className="grid grid-cols-2 gap-4">

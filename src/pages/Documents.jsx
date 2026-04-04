@@ -48,7 +48,7 @@ const Documents = () => {
     if (formData.category_id) data.append('category_id', formData.category_id);
     if (formData.category) data.append('category', formData.category);
     if (formData.file) {
-      data.append('document', formData.file);
+      data.append('file', formData.file);
     }
 
     try {
