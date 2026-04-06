@@ -4,7 +4,7 @@ import api from '../services/api';
 import Modal from '../components/Modal';
 
 const Accounting = () => {
-  const { selectedSociety } = useAuth();
+  const { user, selectedSociety } = useAuth();
   const [activeTab, setActiveTab] = useState('invoices');
   const [data, setData] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -69,7 +69,7 @@ const Accounting = () => {
     if (type === 'generate_invoices') {
       setFormData({ billing_month: new Date().toISOString().slice(0, 7), due_date: new Date(new Date().setDate(new Date().getDate() + 15)).toISOString().slice(0, 10) });
     } else if (type === 'record_payment') {
-      setFormData({ unit_id: '', amount: 0, payment_method: 'online', payment_date: new Date().toISOString().slice(0, 10), transaction_reference: '' });
+      setFormData({ unit_id: '', amount: 0, payment_method: 'online', payment_type: 'maintenance', payment_date: new Date().toISOString().slice(0, 10), transaction_reference: '', attachment: null });
     }
     setIsModalOpen(true);
   };
@@ -80,7 +80,15 @@ const Accounting = () => {
       if (modalType === 'generate_invoices') {
         await api.post('/v2/accounting/invoices/generate', formData);
       } else if (modalType === 'record_payment') {
-        await api.post('/v2/accounting/payments', formData);
+        const data = new FormData();
+        Object.keys(formData).forEach(key => {
+          if (formData[key] !== null && formData[key] !== undefined) {
+             data.append(key, formData[key]);
+          }
+        });
+        await api.post('/v2/accounting/payments', data, {
+            headers: { 'Content-Type': 'multipart/form-data' }
+        });
       }
       setIsModalOpen(false);
       fetchAccountingData();
@@ -197,8 +205,9 @@ const Accounting = () => {
                     <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Transaction ID</th>
                     <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Amount</th>
                     <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Date</th>
-                    <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Method</th>
+                    <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Type / Method</th>
                     <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Unit</th>
+                    <th className="py-4 px-6 font-black text-[10px] text-emerald-700 uppercase tracking-widest">Doc</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100/50">
@@ -207,8 +216,32 @@ const Accounting = () => {
                       <td className="py-4 px-6 text-xs font-bold text-[#2c3e50]">{payment.transaction_reference || 'REF-'+payment.id}</td>
                       <td className="py-4 px-6 text-sm font-black text-emerald-600">₹{parseFloat(payment.amount).toLocaleString()}</td>
                       <td className="py-4 px-6 text-[10px] font-bold text-gray-400 uppercase">{new Date(payment.payment_date).toLocaleDateString()}</td>
-                      <td className="py-4 px-6"><span className="px-2 py-0.5 bg-white border border-gray-100 rounded text-[10px] font-black uppercase tracking-widest text-[#2c3e50]">{payment.payment_method}</span></td>
+                      <td className="py-4 px-6">
+                        <div className="flex flex-col gap-1">
+                          <span className="text-[9px] font-black uppercase text-sky-600 tracking-tighter">{payment.payment_type || 'maintenance'}</span>
+                          <span className="px-2 py-0.5 bg-white border border-gray-100 rounded text-[10px] font-black uppercase tracking-widest text-[#2c3e50] w-fit">{payment.payment_method}</span>
+                        </div>
+                      </td>
                       <td className="py-4 px-6 text-xs font-bold text-indigo-500">{payment.unit?.unit_number || 'N/A'}</td>
+                      <td className="py-4 px-6">
+                        {payment.attachment_path ? (
+                          <a 
+                            href={`${import.meta.env.VITE_API_BASE_URL.replace('/api', '')}/storage/${payment.attachment_path}`} 
+                            target="_blank" 
+                            rel="noreferrer"
+                            className="p-2 bg-emerald-50 text-emerald-600 rounded-lg hover:bg-emerald-100 transition-colors inline-block shadow-xs"
+                            title="View Attachment"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.414a4 4 0 00-5.656-5.656l-6.415 6.414a6 6 0 108.486 8.486L20.5 13" />
+                            </svg>
+                          </a>
+                        ) : (
+                          <span className="text-gray-200">
+                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" /></svg>
+                          </span>
+                        )}
+                      </td>
                     </tr>
                   ))}
                 </tbody>
@@ -365,6 +398,32 @@ const Accounting = () => {
                   className="clay-input w-full" 
                   placeholder="TXN12345678"
                 />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                {user?.is_superadmin && (
+                  <div>
+                    <label className="text-[10px] font-black text-gray-400 uppercase mb-2 block">Payment Type</label>
+                    <select 
+                      value={formData.payment_type || 'maintenance'} 
+                      onChange={e => setFormData({...formData, payment_type: e.target.value})} 
+                      className="clay-input w-full"
+                    >
+                      <option value="maintenance">Maintenance Bill</option>
+                      <option value="road_construction">Road Construction</option>
+                      <option value="event">Event / Function</option>
+                      <option value="security">Security Deposit</option>
+                      <option value="other">Other / Misc</option>
+                    </select>
+                  </div>
+                )}
+                <div className={user?.is_superadmin ? '' : 'col-span-2'}>
+                  <label className="text-[10px] font-black text-gray-400 uppercase mb-2 block">Attachment</label>
+                  <input 
+                    type="file"
+                    onChange={e => setFormData({...formData, attachment: e.target.files[0]})} 
+                    className="clay-input w-full !py-1.5 text-[10px]" 
+                  />
+                </div>
               </div>
             </>
           )}
