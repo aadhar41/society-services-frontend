@@ -66,9 +66,9 @@ const Members = () => {
   const handleOpenModal = (item = null) => {
     setEditingItem(item);
     if (item) {
-      setFormData(item);
+      setFormData({ ...item, password: '' });
     } else {
-        setFormData({ name: '', email: '', phone: '', member_type: 'owner', unit_id: '' });
+        setFormData({ name: '', email: '', phone: '', password: '', member_type: 'owner', unit_id: '', role: '', salary: 0 });
     }
     setIsModalOpen(true);
   };
@@ -167,7 +167,7 @@ const Members = () => {
                         </div>
                         <div>
                           <p className="text-sm font-black text-[#2c3e50] leading-none mb-1">{item.name}</p>
-                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{item.phone || item.email || 'No contact'}</p>
+                          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{item.phone || (item.user?.email || item.email) || 'No contact'}</p>
                         </div>
                       </div>
                     </td>
@@ -215,6 +215,11 @@ const Members = () => {
         title={editingItem ? `Edit ${activeTab.slice(0, -1)}` : `Add New ${activeTab.slice(0, -1)}`}
       >
         <form onSubmit={handleSubmit} className="space-y-4">
+          <div className="p-3 bg-cyan-50 rounded-xl border border-cyan-100 mb-2">
+            <p className="text-[10px] font-bold text-cyan-700 leading-tight">
+              💡 Provide an email and password to automatically create a user login account for this {activeTab.slice(0, -1)}.
+            </p>
+          </div>
           <div>
             <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Full Name</label>
             <input required value={formData.name || ''} onChange={e => setFormData({...formData, name: e.target.value})} className="clay-input w-full" />
@@ -224,36 +229,55 @@ const Members = () => {
               <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Phone</label>
               <input value={formData.phone || ''} onChange={e => setFormData({...formData, phone: e.target.value})} className="clay-input w-full" />
             </div>
-            {activeTab === 'residents' ? (
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Email</label>
+              <input type="email" value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} className="clay-input w-full" />
+            </div>
+          </div>
+
+          {!editingItem && (
+            <div>
+              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Initial Password</label>
+              <input 
+                type="password" 
+                value={formData.password || ''} 
+                onChange={e => setFormData({...formData, password: e.target.value})} 
+                className="clay-input w-full"
+                placeholder="At least 8 characters"
+              />
+            </div>
+          )}
+
+          {activeTab === 'residents' ? (
+            <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Email</label>
-                <input required type="email" value={formData.email || ''} onChange={e => setFormData({...formData, email: e.target.value})} className="clay-input w-full" />
+                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Member Type</label>
+                <select value={formData.member_type || 'owner'} onChange={e => setFormData({...formData, member_type: e.target.value})} className="clay-input w-full">
+                  <option value="owner">Owner</option>
+                  <option value="tenant">Tenant</option>
+                  <option value="family">Family Member</option>
+                </select>
               </div>
-            ) : (
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Unit</label>
+                <select value={formData.unit_id || ''} onChange={e => setFormData({...formData, unit_id: e.target.value})} className="clay-input w-full">
+                  <option value="">Select Unit</option>
+                  {units.map(u => <option key={u.id} value={u.id}>{u.unit_number}</option>)}
+                </select>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Role</label>
+                <input value={formData.role || ''} onChange={e => setFormData({...formData, role: e.target.value})} className="clay-input w-full" placeholder="e.g. Guard, Manager" />
+              </div>
               <div>
                 <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Salary</label>
                 <input type="number" value={formData.salary || 0} onChange={e => setFormData({...formData, salary: e.target.value})} className="clay-input w-full" />
               </div>
-            )}
-          </div>
-
-          <div className="grid grid-cols-2 gap-4">
-            <div>
-              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Member Type</label>
-              <select value={formData.member_type || 'owner'} onChange={e => setFormData({...formData, member_type: e.target.value})} className="clay-input w-full">
-                <option value="owner">Owner</option>
-                <option value="tenant">Tenant</option>
-                <option value="family_member">Family Member</option>
-              </select>
             </div>
-            <div>
-              <label className="text-[10px] font-black text-gray-400 uppercase mb-1 block">Unit</label>
-              <select value={formData.unit_id || ''} onChange={e => setFormData({...formData, unit_id: e.target.value})} className="clay-input w-full">
-                <option value="">Select Unit</option>
-                {units.map(u => <option key={u.id} value={u.id}>{u.unit_number}</option>)}
-              </select>
-            </div>
-          </div>
+          )}
 
           <div className="pt-4 flex gap-3">
             <button type="button" onClick={() => setIsModalOpen(false)} className="clay-button bg-white !text-gray-400 flex-1 border border-gray-100">Cancel</button>

@@ -199,31 +199,59 @@ const AdminUsers = () => {
                   </span>
                 </td>
                 <td className="px-6 py-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <div className="text-sm font-bold text-slate-600">{user.societies_count}</div>
-                      <div className="text-[10px] text-slate-400 uppercase tracking-tighter font-bold">Assigned</div>
-                      <button 
-                        onClick={() => openAssignModal(user)}
-                        className="text-sky-500 hover:text-sky-600 text-[10px] font-black uppercase"
-                      >
-                        + Assign
-                      </button>
-                    </div>
-                    <div className="flex flex-wrap gap-1">
-                      {user.societies?.map(s => (
-                        <span key={s.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-50 text-[9px] font-bold text-slate-500 rounded border border-slate-100 group/item">
-                          {s.name}
-                          <button 
-                            onClick={() => handleUnassignSociety(user.id, s.id)}
-                            className="text-slate-300 hover:text-red-500"
-                          >
-                            ×
-                          </button>
-                        </span>
-                      ))}
-                    </div>
-                  </div>
+                  {(() => {
+                    const max = user.license?.max_societies || 1;
+                    const isOverLimit = user.societies_count > max;
+                    const isNoLicenseInvalid = !user.license && user.societies_count === 0;
+                    const limitReached = user.societies_count >= max;
+
+                    return (
+                      <div className={`space-y-1 p-2 rounded-xl transition-colors ${
+                        isNoLicenseInvalid ? 'bg-amber-50 border border-amber-200' : 
+                        isOverLimit ? 'bg-red-50 border border-red-200' : ''
+                      }`}>
+                        <div className="flex items-center gap-2">
+                          <div className={`text-sm font-bold ${
+                            isNoLicenseInvalid ? 'text-amber-600' : 
+                            isOverLimit ? 'text-red-600' : 'text-slate-600'
+                          }`}>
+                            {user.societies_count}
+                          </div>
+                          <div className="text-[10px] text-slate-400 uppercase tracking-tighter font-bold">
+                            Assigned / {user.license ? max : 'Required'}
+                          </div>
+                          {!limitReached ? (
+                            <button 
+                              onClick={() => openAssignModal(user)}
+                              className="text-sky-500 hover:text-sky-600 text-[10px] font-black uppercase"
+                            >
+                              + Assign
+                            </button>
+                          ) : (
+                            <span className="text-[9px] text-slate-300 font-bold uppercase italic">Limit Hit</span>
+                          )}
+                        </div>
+                        {isNoLicenseInvalid && (
+                          <div className="text-[9px] font-bold text-amber-500 leading-none pb-1 animate-pulse">
+                            ⚠️ Society Required for No License
+                          </div>
+                        )}
+                        <div className="flex flex-wrap gap-1">
+                          {user.societies?.map(s => (
+                            <span key={s.id} className="inline-flex items-center gap-1 px-1.5 py-0.5 bg-slate-50 text-[9px] font-bold text-slate-500 rounded border border-slate-100 group/item">
+                              {s.name}
+                              <button 
+                                onClick={() => handleUnassignSociety(user.id, s.id)}
+                                className="text-slate-300 hover:text-red-500"
+                              >
+                                ×
+                              </button>
+                            </span>
+                          ))}
+                        </div>
+                      </div>
+                    );
+                  })()}
                 </td>
                 <td className="px-6 py-4">
                   {user.is_superadmin ? (
@@ -472,8 +500,6 @@ const AdminUsers = () => {
                   onChange={e => setAssignData({ ...assignData, role_id: e.target.value })}
                 >
                   <option value="1">Society Administrator</option>
-                  <option value="2">Council Member</option>
-                  <option value="3">Office Staff</option>
                 </select>
               </div>
               <div className="pt-4">

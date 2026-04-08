@@ -2,8 +2,33 @@ import { useAuth } from '../context/AuthContext';
 import { Link } from 'react-router-dom';
 
 const Home = () => {
-  const { allowedModules, selectedSociety } = useAuth();
+  const { allowedModules, selectedSociety, user } = useAuth();
   const isPlotted = selectedSociety?.settings?.is_plotted;
+
+  if (!user?.license_id) {
+    return (
+      <div className="clay-card p-12 text-center max-w-2xl mx-auto mt-12 bg-white/50 backdrop-blur-sm">
+        <div className="w-24 h-24 bg-linear-to-br from-indigo-500 to-purple-600 rounded-3xl mx-auto mb-8 flex items-center justify-center text-white shadow-2xl rotate-3">
+          <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+          </svg>
+        </div>
+        <h2 className="text-3xl font-black text-slate-800 mb-4 tracking-tight">Premium Subscription Required</h2>
+        <p className="text-slate-500 mb-10 leading-relaxed text-lg">
+          Your society <span className="font-bold text-slate-700">"{selectedSociety?.name}"</span> is currently on a trial or limited access mode. 
+          To unlock the full potential of our management suite, please assign a valid license.
+        </p>
+        <div className="space-y-4">
+          <button className="w-full bg-linear-to-r from-sky-500 to-indigo-600 text-white font-bold py-4 rounded-2xl shadow-xl hover:shadow-sky-500/20 hover:-translate-y-0.5 transition-all">
+            Upgrade Now
+          </button>
+          <p className="text-xs text-slate-400 font-medium">
+            Contact your administrator if you believe this is an error.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   const cards = [
     { 
@@ -101,6 +126,14 @@ const Home = () => {
       description: 'Society bylaws and certificates.',
       color: 'gray',
       icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    },
+    { 
+      name: 'Security & Users', 
+      path: '/security', 
+      module: 'security',
+      description: 'Manage Council Members and Staff roles.',
+      color: 'rose',
+      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
     },
   ];
 

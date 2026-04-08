@@ -13,6 +13,7 @@ import Bookings from './pages/Bookings';
 import Communication from './pages/Communication';
 import Members from './pages/Members';
 import StaffVendors from './pages/StaffVendors';
+import SocietyUsers from './pages/SocietyUsers';
 import Documents from './pages/Documents';
 import AdminCategories from './pages/AdminCategories';
 import AdminLayout from './components/AdminLayout';
@@ -50,6 +51,7 @@ const AppRoutes = () => {
         <Route path="/members" element={<Members />} />
         <Route path="/staff" element={<StaffVendors />} />
         <Route path="/documents" element={<Documents />} />
+        <Route path="/security" element={<SocietyUsers />} />
       </Route>
 
       {/* Admin Panel Routes */}
