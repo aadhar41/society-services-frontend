@@ -5,7 +5,14 @@ const Home = () => {
   const { allowedModules, selectedSociety, user } = useAuth();
   const isPlotted = selectedSociety?.settings?.is_plotted;
 
-  if (!user?.license_id) {
+  // Determine if current user is admin in this society
+  const currentSocietyPivot = selectedSociety && user?.societies
+    ? user.societies.find(s => s.id === selectedSociety.id)?.pivot
+    : null;
+  const isAdmin = user?.is_superadmin || currentSocietyPivot?.role_id === 1;
+
+  // Show premium screen only if user has NO license AND is not a superadmin
+  if (!user?.is_superadmin && !user?.license_id) {
     return (
       <div className="clay-card p-12 text-center max-w-2xl mx-auto mt-12 bg-white/50 backdrop-blur-sm">
         <div className="w-24 h-24 bg-linear-to-br from-indigo-500 to-purple-600 rounded-3xl mx-auto mb-8 flex items-center justify-center text-white shadow-2xl rotate-3">
@@ -133,11 +140,24 @@ const Home = () => {
       module: 'security',
       description: 'Manage Council Members and Staff roles.',
       color: 'rose',
+      adminOnly: true,
       icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+    },
+    { 
+      name: 'Module Access', 
+      path: '/module-access', 
+      module: 'security',
+      description: 'Control module visibility for Council &amp; Staff.',
+      color: 'indigo',
+      adminOnly: true,
+      icon: <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
     },
   ];
 
-  const filteredCards = cards.filter(card => allowedModules.includes(card.module));
+  const filteredCards = cards.filter(card => {
+    if (card.adminOnly && !isAdmin) return false;
+    return allowedModules.includes(card.module);
+  });
 
   return (
     <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
