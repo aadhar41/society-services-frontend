@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useEffect } from 'react';
 import api from '../services/api';
+import { queryClient, clearTenantCache } from '../lib/queryClient';
 
 const AuthContext = createContext();
 
@@ -12,7 +13,7 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const token = localStorage.getItem('sams_token');
     const societyId = localStorage.getItem('sams_society_id');
-    
+
     if (token) {
       fetchUser(societyId);
     } else {
@@ -25,10 +26,10 @@ export const AuthProvider = ({ children }) => {
       const response = await api.get('/v2/auth/me');
       const userData = response.data.user;
       setUser(userData);
-      
+
       // If we have a saved societyId, find it in user's societies
       if (societyId && userData.societies) {
-        const society = userData.societies.find(s => s.id === parseInt(societyId));
+        const society = userData.societies.find(s => s.id === parseInt(societyId, 10));
         if (society) {
           setSelectedSociety(society);
           fetchModules(society.id);
@@ -56,6 +57,7 @@ export const AuthProvider = ({ children }) => {
   const login = async (credentials) => {
     const response = await api.post('/v2/auth/login', credentials);
     const { token, user } = response.data;
+    clearTenantCache();
     localStorage.setItem('sams_token', token);
     setUser(user);
     return user;
@@ -64,12 +66,17 @@ export const AuthProvider = ({ children }) => {
   const adminLogin = async (credentials) => {
     const response = await api.post('/v2/admin/login', credentials);
     const { token, user } = response.data;
+    clearTenantCache();
     localStorage.setItem('sams_token', token);
     setUser(user);
     return user;
   };
 
   const selectSociety = (society) => {
+    // Cancel in-flight requests and drop old tenant data before switching
+    queryClient.cancelQueries({ queryKey: ['society'] });
+    queryClient.removeQueries({ queryKey: ['society'] });
+
     setSelectedSociety(society);
     if (society) {
       localStorage.setItem('sams_society_id', society.id);
@@ -89,12 +96,26 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('sams_token');
       localStorage.removeItem('sams_society_id');
       setSelectedSociety(null);
+      setAllowedModules([]);
       setUser(null);
+      clearTenantCache();
     }
   };
 
   return (
-    <AuthContext.Provider value={{ user, selectedSociety, loading, allowedModules, login, adminLogin, logout, fetchUser, selectSociety }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        selectedSociety,
+        loading,
+        allowedModules,
+        login,
+        adminLogin,
+        logout,
+        fetchUser,
+        selectSociety,
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
